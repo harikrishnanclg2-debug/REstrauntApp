@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spice Garden | Restaurant</title>
+  <style>
+    :root {
+      --primary: #c2410c;
+      --primary-dark: #9a3412;
+      --dark: #1c1917;
+      --light: #fff7ed;
+      --muted: #78716c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; color: var(--dark); line-height: 1.6; }
+    section { padding: 80px 20px; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    h2.title { text-align: center; font-size: 34px; margin-bottom: 8px; }
+    p.subtitle { text-align: center; color: var(--muted); margin-bottom: 40px; }
+    .btn {
+      display: inline-block; padding: 12px 28px; background: var(--primary); color: #fff;
+      border: none; border-radius: 30px; font-size: 16px; cursor: pointer;
+      text-decoration: none; transition: background 0.2s;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn.outline { background: transparent; border: 2px solid #fff; margin-left: 10px; }
+
+    /* NAVBAR */
+    nav {
+      position: sticky; top: 0; z-index: 100; background: var(--dark);
+      display: flex; justify-content: space-between; align-items: center; padding: 14px 30px;
+    }
+    .logo { color: #fff; font-size: 24px; font-weight: bold; text-decoration: none; }
+    .logo span { color: #fb923c; }
+    nav ul { list-style: none; display: flex; gap: 26px; }
+    nav a.link { color: #d6d3d1; text-decoration: none; transition: color 0.2s; }
+    nav a.link:hover { color: #fb923c; }
+    .menu-toggle { display: none; background: none; border: none; color: #fff; font-size: 28px; cursor: pointer; }
+
+    /* HERO */
+    .hero {
+      min-height: 90vh; display: flex; align-items: center; justify-content: center; text-align: center;
+      color: #fff; padding: 20px;
+      background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+                  url('https://picsum.photos/1600/900?blur=1') center/cover, #44403c;
+    }
+    .hero h1 { font-size: 56px; margin-bottom: 12px; }
+    .hero p { font-size: 20px; margin-bottom: 30px; color: #e7e5e4; }
+
+    /* ABOUT */
+    .about { background: var(--light); }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+    .about-grid .emoji-box {
+      font-size: 120px; text-align: center; background: #fed7aa; border-radius: 20px; padding: 40px;
+    }
+    .stats { display: flex; gap: 30px; margin-top: 20px; }
+    .stats div strong { display: block; font-size: 28px; color: var(--primary); }
+
+    /* MENU */
+    .tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 30px; }
+    .tab {
+      padding: 8px 22px; border: 2px solid var(--primary); background: #fff; color: var(--primary);
+      border-radius: 25px; cursor: pointer; font-size: 15px;
+    }
+    .tab.active, .tab:hover { background: var(--primary); color: #fff; }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 24px; }
+    .dish {
+      background: #fff; border-radius: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+      padding: 24px; text-align: center; transition: transform 0.2s;
+    }
+    .dish:hover { transform: translateY(-6px); }
+    .dish .icon { font-size: 54px; }
+    .dish h3 { margin: 8px 0 4px; }
+    .dish p { color: var(--muted); font-size: 14px; margin-bottom: 10px; }
+    .dish .price { color: var(--primary); font-weight: bold; font-size: 20px; }
+
+    /* REVIEWS */
+    .reviews { background: var(--dark); color: #fff; }
+    .reviews p.subtitle { color: #a8a29e; }
+    .review-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; }
+    .review { background: #292524; padding: 24px; border-radius: 14px; }
+    .review .stars { color: #fbbf24; margin-bottom: 8px; }
+    .review h4 { margin-top: 12px; color: #fb923c; }
+
+    /* RESERVATION */
+    .reserve { background: var(--light); }
+    form { max-width: 600px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 16px; box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+    .row { display: flex; gap: 14px; }
+    .field { flex: 1; margin-bottom: 16px; }
+    label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%; padding: 11px; border: 1px solid #d6d3d1; border-radius: 8px; font-size: 15px; font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    .error { color: #dc2626; font-size: 12px; display: none; margin-top: 3px; }
+    .field.invalid input, .field.invalid select { border-color: #dc2626; }
+    .field.invalid .error { display: block; }
+    form .btn { width: 100%; }
+    #confirmation {
+      display: none; max-width: 600px; margin: 0 auto; text-align: center; background: #dcfce7;
+      padding: 30px; border-radius: 16px;
+    }
+
+    /* FOOTER */
+    footer { background: #0c0a09; color: #a8a29e; padding: 50px 20px 20px; }
+    .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 30px; max-width: 1100px; margin: 0 auto; }
+    footer h4 { color: #fff; margin-bottom: 10px; }
+    .copy { text-align: center; margin-top: 30px; border-top: 1px solid #292524; padding-top: 16px; font-size: 14px; }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      .menu-toggle { display: block; }
+      nav ul {
+        display: none; position: absolute; top: 100%; left: 0; right: 0;
+        flex-direction: column; background: var(--dark); padding: 20px; gap: 16px;
+      }
+      nav ul.open { display: flex; }
+      .hero h1 { font-size: 38px; }
+      .about-grid { grid-template-columns: 1fr; }
+      .row { flex-direction: column; gap: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <a href="#home" class="logo">Spice<span>Garden</span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+    <ul id="navLinks">
+      <li><a class="link" href="#home">Home</a></li>
+      <li><a class="link" href="#about">About</a></li>
+      <li><a class="link" href="#menu">Menu</a></li>
+      <li><a class="link" href="#reviews">Reviews</a></li>
+      <li><a class="link" href="#reserve">Reserve</a></li>
+      <li><a class="link" href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero" id="home">
+    <div>
+      <h1>Taste the Tradition</h1>
+      <p>Fresh ingredients. Authentic recipes. Unforgettable flavors.</p>
+      <a href="#menu" class="btn">View Menu</a>
+      <a href="#reserve" class="btn outline">Book a Table</a>
+    </div>
+  </header>
+
+  <!-- ABOUT -->
+  <section class="about" id="about">
+    <div class="container about-grid">
+      <div class="emoji-box">👨‍🍳</div>
+      <div>
+        <h2>Our Story</h2>
+        <p>Since 2005, Spice Garden has served dishes made from family recipes and locally sourced ingredients. Every plate is cooked fresh, with care, for you.</p>
+        <div class="stats">
+          <div><strong>20+</strong>Years</div>
+          <div><strong>60+</strong>Dishes</div>
+          <div><strong>50k+</strong>Guests</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <section id="menu">
+    <div class="container">
+      <h2 class="title">Our Menu</h2>
+      <p class="subtitle">Choose a category to explore our dishes</p>
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-cat="all">All</button>
+        <button class="tab" data-cat="starters">Starters</button>
+        <button class="tab" data-cat="mains">Main Course</button>
+        <button class="tab" data-cat="desserts">Desserts</button>
+        <button class="tab" data-cat="drinks">Drinks</button>
+      </div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section class="reviews" id="reviews">
+    <div class="container">
+      <h2 class="title">What Guests Say</h2>
+      <p class="subtitle">Real reviews from our happy customers</p>
+      <div class="review-grid">
+        <div class="review"><div class="stars">★★★★★</div>"The best biryani I've ever had. Warm service and a lovely atmosphere."<h4>Priya S.</h4></div>
+        <div class="review"><div class="stars">★★★★★</div>"Perfect for family dinners. The paneer tikka is a must-try!"<h4>Rahul M.</h4></div>
+        <div class="review"><div class="stars">★★★★☆</div>"Great food and quick service. Loved the gulab jamun."<h4>Ananya K.</h4></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESERVATION -->
+  <section class="reserve" id="reserve">
+    <div class="container">
+      <h2 class="title">Reserve a Table</h2>
+      <p class="subtitle">Book your spot in under a minute</p>
+
+      <form id="reserveForm" novalidate>
+        <div class="row">
+          <div class="field">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" placeholder="Your name">
+            <div class="error">Please enter your name</div>
+          </div>
+          <div class="field">
+            <label for="phone">Phone</label>
+            <input type="tel" id="phone" placeholder="10-digit number">
+            <div class="error">Enter a valid 10-digit number</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="date">Date</label>
+            <input type="date" id="date">
+            <div class="error">Choose a future date</div>
+          </div>
+          <div class="field">
+            <label for="time">Time</label>
+            <select id="time">
+              <option value="">Select</option>
+              <option>12:00 PM</option><option>1:00 PM</option><option>2:00 PM</option>
+              <option>7:00 PM</option><option>8:00 PM</option><option>9:00 PM</option>
+            </select>
+            <div class="error">Select a time</div>
+          </div>
+          <div class="field">
+            <label for="guests">Guests</label>
+            <input type="number" id="guests" min="1" max="12" value="2">
+            <div class="error">1 to 12 guests</div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="notes">Special Requests (optional)</label>
+          <textarea id="notes" rows="3" placeholder="Birthday, allergies, seating preference..."></textarea>
+        </div>
+        <button type="submit" class="btn">Confirm Reservation</button>
+      </form>
+
+      <div id="confirmation"></div>
+    </div>
+  </section>
+
+  <!-- FOOTER / CONTACT -->
+  <footer id="contact">
+    <div class="footer-grid">
+      <div>
+        <h4>Spice Garden</h4>
+        <p>Authentic flavors, served with love.</p>
+      </div>
+      <div>
+        <h4>Opening Hours</h4>
+        <p>Mon–Fri: 12 PM – 10 PM<br>Sat–Sun: 11 AM – 11 PM</p>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <p>📍 12 Main Street, Your City<br>📞 +91 98765 43210<br>✉️ hello@spicegarden.com</p>
+      </div>
+    </div>
+    <p class="copy">&copy; 2026 Spice Garden. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // ---------- MENU DATA ----------
+    const dishes = [
+      { name: 'Paneer Tikka',   cat: 'starters', icon: '🧀', price: 220, desc: 'Grilled cottage cheese with spices' },
+      { name: 'Veg Spring Rolls', cat: 'starters', icon: '🥟', price: 150, desc: 'Crispy rolls with sweet chilli dip' },
+      { name: 'Chicken 65',     cat: 'starters', icon: '🍗', price: 260, desc: 'Spicy deep-fried chicken bites' },
+      { name: 'Chicken Biryani', cat: 'mains',   icon: '🍛', price: 320, desc: 'Fragrant basmati rice with chicken' },
+      { name: 'Butter Naan & Dal Makhani', cat: 'mains', icon: '🫓', price: 240, desc: 'Creamy black lentils with fresh naan' },
+      { name: 'Margherita Pizza', cat: 'mains',  icon: '🍕', price: 290, desc: 'Mozzarella, basil and tomato sauce' },
+      { name: 'Gulab Jamun',    cat: 'desserts', icon: '🍮', price: 110, desc: 'Warm milk dumplings in sugar syrup' },
+      { name: 'Chocolate Brownie', cat: 'desserts', icon: '🍫', price: 140, desc: 'Served with vanilla ice cream' },
+      { name: 'Mango Lassi',    cat: 'drinks',   icon: '🥭', price: 90,  desc: 'Chilled yogurt and mango drink' },
+      { name: 'Masala Chai',    cat: 'drinks',   icon: '☕', price: 50,  desc: 'Traditional spiced tea' },
+      { name: 'Fresh Lime Soda', cat: 'drinks',  icon: '🍋', price: 70,  desc: 'Sweet, salt, or mixed' }
+    ];
+
+    const grid = document.getElementById('menuGrid');
+
+    function renderMenu(category) {
+      const list = category === 'all' ? dishes : dishes.filter(d => d.cat === category);
+      grid.innerHTML = list.map(d => `
+        <div class="dish">
+          <div class="icon">${d.icon}</div>
+          <h3>${d.name}</h3>
+          <p>${d.desc}</p>
+          <div class="price">₹${d.price}</div>
+        </div>`).join('');
+    }
+    renderMenu('all');
+
+    document.getElementById('tabs').addEventListener('click', (e) => {
+      const tab = e.target.closest('.tab');
+      if (!tab) return;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      renderMenu(tab.dataset.cat);
+    });
+
+    // ---------- MOBILE MENU ----------
+    const navLinks = document.getElementById('navLinks');
+    document.getElementById('menuToggle').onclick = () => navLinks.classList.toggle('open');
+    navLinks.addEventListener('click', () => navLinks.classList.remove('open'));
+
+    // ---------- RESERVATION FORM ----------
+    const dateInput = document.getElementById('date');
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.min = today;                       // block past dates
+
+    function check(id, isBad) {
+      const el = document.getElementById(id);
+      el.closest('.field').classList.toggle('invalid', isBad);
+      return !isBad;
+    }
+
+    document.getElementById('reserveForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const name   = document.getElementById('name').value.trim();
+      const phone  = document.getElementById('phone').value.trim();
+      const date   = dateInput.value;
+      const time   = document.getElementById('time').value;
+      const guests = Number(document.getElementById('guests').value);
+
+      const valid = [
+        check('name',   name === ''),
+        check('phone',  !/^\d{10}$/.test(phone)),
+        check('date',   date === '' || date < today),
+        check('time',   time === ''),
+        check('guests', guests < 1 || guests > 12)
+      ].every(Boolean);
+
+      if (!valid) return;
+
+      // Replace with fetch() to send this to your backend
+      document.getElementById('reserveForm').style.display = 'none';
+      const box = document.getElementById('confirmation');
+      box.style.display = 'block';
+      box.innerHTML = `
+        <h2>✅ Reservation Confirmed!</h2>
+        <p>Thank you, <strong>${name.replace(/</g, '&lt;')}</strong>.</p>
+        <p>Table for <strong>${guests}</strong> on <strong>${date}</strong> at <strong>${time}</strong>.</p>
+        <p>We'll call you on ${phone} if anything changes.</p>`;
+    });
+  </script>
+
+</body>
+</html>
